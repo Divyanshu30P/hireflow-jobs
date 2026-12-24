@@ -2,7 +2,7 @@
 
 Job board, candidate applications, recruiter pipeline stages, and resume/logo uploads.
 
-Total challenges: **21** across **6 segregated categories** (Frontend, Backend, Database / MongoDB, Authentication, Redis, Cloudinary).
+Total challenges: **27** across **7 segregated categories** (Frontend, Backend, Database / MongoDB, Authentication, Redis, Cloudinary, Admin Panel).
 
 
 ## Frontend
@@ -19,7 +19,7 @@ Total challenges: **21** across **6 segregated categories** (Frontend, Backend, 
 | # | Issue | Severity | Reproduction & Expected Fix |
 |---|---|---|---|
 | 05 | Candidate can apply to a `closed` job posting | Moderate | Send `POST /api/applications` for a `closed` job; backend does not check `job.Status == "open"`. |
-| 06 | ATS stage allows moving `rejected` candidate directly to `hired` | Moderate | Call `PUT /api/applications/:id/stage` from `rejected` to `hired`; missing stage transition validation. |
+| 06 | ATS stage allows moving `rejected` candidate directly to `hired` | Moderate | Call `PUT /api/applications/:id/status` from `rejected` to `hired`; missing stage transition validation. |
 | 07 | Invalid salary range (`minSalary > maxSalary`) returns `200` empty | Low | Query `GET /api/jobs?minSalary=200000&maxSalary=50000`; returns `200 []` instead of `400` validation error. |
 | 08 | Duplicate application check is case-sensitive on email | Moderate | Apply with `User@Mail.com` then `user@mail.com`; backend treats them as distinct applicants. |
 
@@ -29,7 +29,7 @@ Total challenges: **21** across **6 segregated categories** (Frontend, Backend, 
 |---|---|---|---|
 | 09 | Work mode filter fetches all jobs and filters in Go | Moderate | Call `GET /api/jobs?workMode=Remote`. MongoDB `Find` queries `{}` instead of filtering in BSON. |
 | 10 | Archived jobs included in public job count | Low | Archive a job; `CountDocuments` omits `status: "open"`. |
-| 11 | `appliedAt` timestamp stored as string instead of `time.Time` | Moderate | Create or update an application; `appliedAt` is stored as a string, breaking chronological sorting. |
+| 11 | `scheduledAt` timestamp stored as string instead of `time.Time` | Moderate | Create or update an application; `scheduledAt` is stored as a string, breaking chronological sorting. |
 
 ## Authentication
 
@@ -55,3 +55,14 @@ Total challenges: **21** across **6 segregated categories** (Frontend, Backend, 
 | 19 | Wrong multipart field name (`upload`) breaks logo uploads | Low | `uploadImage` appends `upload` while `UploadImage` expects `image`, returning `400`. |
 | 20 | Slow upload times out at `3000ms` | High | Throttle network while uploading a company logo; request aborts at `3000ms`. |
 | 21 | Failed logo upload wipes entered job form fields | Moderate | Trigger upload `500`; `catch` clears form inputs and aborts submission. |
+
+## Admin Panel
+
+| # | Issue | Severity | Reproduction & Expected Fix |
+|---|---|---|---|
+| 22 | Admin job deadline edit stores strings instead of Dates | Moderate | In `admin/` Jobs, edit `endDate` via `PUT /api/jobs/:id`. Backend stores a raw string instead of `time.Time`. |
+| 23 | Admin candidate search is case-sensitive and ignores Candidate ID | Low | On `admin/` Candidates page, search `cand` or `priya` in lowercase. Matching rows like `CAND001` or `Priya` vanish. |
+| 24 | Candidate password reset modal reuses previous temp password | Low | Reset Candidate A's password in `admin/`, close modal, and open Reset Password for Candidate B. Candidate A's password remains shown. |
+| 25 | ATS pipeline allows approving a cancelled/rejected candidate | Moderate | In `admin/` Applications, click **Approve** on a `cancelled` applicant. Both UI and `UpdateApplicationStatus` permit it. |
+| 26 | Non-super-admin recruiter sees Super Admin account controls | Moderate | Log into `admin/` as a regular `admin` and open **Candidates & Admins**. **Add Admin** and **Delete** buttons stay active and fail with `403`. |
+| 27 | ATS audit logs pagination repeats or drops entries | Moderate | Browse Page 1 → Page 2 in `admin/` **Audit Logs** or click **Next** past `totalPages`. `GetAuditLogs` skips `(page - 1) * (limit - 1)` and **Next** never disables. |
