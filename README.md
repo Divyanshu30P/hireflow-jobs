@@ -1,2 +1,11 @@
-# hireflow-jobs
-Full-stack Job Board &amp; ATS platform with 21 segregated Round 2 debugging challenges (Frontend, Backend, MongoDB, Auth, Redis, Cloudinary)
+# HireFlow Jobs & ATS
+
+Job board, candidate applications, recruiter pipeline stages, and resume/logo uploads.
+
+## Run Locally
+
+1. Copy `backend/.env.example` to `backend/.env` and configure your local MongoDB, Redis, and Cloudinary values.
+2. Backend: `cd backend && go mod tidy && go run main.go`
+3. Frontend: `cd frontend && npm install && npm run dev`
+
+See `ISSUE_REPORT.md` for all 21 segregated Round 2 debugging challenges.
